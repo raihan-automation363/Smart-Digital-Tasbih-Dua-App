@@ -8,7 +8,86 @@ export type SoundStyle = 'wood' | 'chime' | 'pulse' | 'tick';
 
 export type FontSizeLevel = 'small' | 'medium' | 'large' | 'xlarge';
 
-export type TabRoute = 'counter' | 'dhikr' | 'duas' | 'stats' | 'settings';
+export type TabRoute = 'counter' | 'prayer' | 'dhikr' | 'duas' | 'stats' | 'settings';
+
+export type PrayerName = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
+
+export type PrayerCalculationMethod =
+  | 'Karachi'
+  | 'MuslimWorldLeague'
+  | 'Egyptian'
+  | 'Makkah'
+  | 'NorthAmerica'
+  | 'Dubai'
+  | 'Qatar'
+  | 'Kuwait'
+  | 'Singapore'
+  | 'Turkey'
+  | 'Tehran'
+  | 'MoonsightingCommittee';
+
+export type AsrMadhab = 'standard' | 'hanafi';
+
+export type PrayerAlarmTone = 'adhan_chime' | 'gentle_bell' | 'soft_tone' | 'silent';
+
+export interface BangladeshDivision {
+  id: string;
+  nameEn: string;
+  nameBn: string;
+  nameAr: string;
+}
+
+export interface PrayerLocation {
+  id: string;
+  countryCode: string;
+  countryEn: string;
+  countryBn: string;
+  countryAr: string;
+  cityEn: string;
+  cityBn: string;
+  cityAr: string;
+  divisionId?: string;
+  divisionEn?: string;
+  divisionBn?: string;
+  divisionAr?: string;
+  latitude: number;
+  longitude: number;
+  timezone: string;
+  isAutoDetected?: boolean;
+}
+
+export interface PrayerAlarmSettings {
+  enabledMap: Record<PrayerName, boolean>;
+  soundTone: PrayerAlarmTone;
+  voiceAnnouncementEnabled: boolean;
+  voiceVolume?: number;
+  vibrationEnabled: boolean;
+  notificationsEnabled: boolean;
+  lastTriggeredKey: string | null;
+}
+
+export interface PrayerPreferences {
+  location: PrayerLocation;
+  calculationMethod: PrayerCalculationMethod;
+  asrMadhab: AsrMadhab;
+  hijriAdjustment: number;
+  imsakPrecautionMinutes: number;
+  alarms: PrayerAlarmSettings;
+}
+
+export interface DailyPrayerSchedule {
+  dateKey: string;
+  locationId: string;
+  method: PrayerCalculationMethod;
+  madhab: AsrMadhab;
+  fajrIso: string;
+  sunriseIso: string;
+  dhuhrIso: string;
+  asrIso: string;
+  maghribIso: string;
+  sunsetIso: string;
+  ishaIso: string;
+}
 
 export type DuaCategory =
   | 'morning'
@@ -154,4 +233,6 @@ export interface AppState {
   dailyTotals: Record<string, number>; // YYYY-MM-DD -> count
   totalLifetimeCount: number;
   totalTargetsCompleted: number;
+  prayerPreferences: PrayerPreferences;
+  prayerScheduleCache: Record<string, DailyPrayerSchedule>;
 }

@@ -1,10 +1,17 @@
-import { DuaCategory, Language } from '../types';
+import {
+  DuaCategory,
+  Language,
+  PrayerAlarmTone,
+  PrayerCalculationMethod,
+  PrayerName,
+} from '../types';
 
 export interface TranslationDict {
   appName: string;
   tagline: string;
   nav: {
     counter: string;
+    prayer: string;
     dhikr: string;
     duas: string;
     stats: string;
@@ -229,6 +236,132 @@ export interface TranslationDict {
     getStarted: string;
     skip: string;
   };
+  prayer: {
+    title: string;
+    subtitle: string;
+    changeLocation: string;
+    currentTimeLabel: string;
+    nextPrayerLabel: string;
+    tomorrowFajrLabel: string;
+    lastPrayerPassedNotice: string;
+    startsAt: string;
+    hoursLabel: string;
+    minutesLabel: string;
+    secondsLabel: string;
+    sunriseLabel: string;
+    sunsetLabel: string;
+    daylightDurationLabel: string;
+    hoursShort: string;
+    minutesShort: string;
+    sunriseNote: string;
+    hijriDateLabel: string;
+    gregorianDateLabel: string;
+    hijriAdjustmentLabel: string;
+    hijriDaysUnit: string;
+    prayers: Record<PrayerName, string>;
+    statuses: {
+      current: string;
+      next: string;
+      upcoming: string;
+      completed: string;
+    };
+    alarmOn: string;
+    alarmOff: string;
+    locationModalTitle: string;
+    locationModalSubtitle: string;
+    countryLabel: string;
+    divisionLabel: string;
+    districtLabel: string;
+    cityLabel: string;
+    searchDistrictPlaceholder: string;
+    searchCityPlaceholder: string;
+    useSelectedDistrict: string;
+    detectLocation: string;
+    detectingLocation: string;
+    autoDetectedBadge: string;
+    coordinatesGpsLabel: string;
+    coordinatesManualLabel: string;
+    geoPermissionStatus: {
+      granted: string;
+      prompt: string;
+      denied: string;
+      unsupported: string;
+      unknown: string;
+    };
+    geoErrors: {
+      unsupported: string;
+      denied: string;
+      unavailable: string;
+      timeout: string;
+    };
+    calculationSectionTitle: string;
+    calculationMethodLabel: string;
+    asrMadhabLabel: string;
+    madhabStandard: string;
+    madhabHanafi: string;
+    imsakPrecautionLabel: string;
+    imsakMinutesSuffix: string;
+    methods: Record<PrayerCalculationMethod, string>;
+    alarmsSectionTitle: string;
+    alarmToneLabel: string;
+    alarmTones: Record<PrayerAlarmTone, string>;
+    voiceAnnouncementLabel: string;
+    voiceAnnouncementDesc: string;
+    voiceModeBengaliMp3Note: string;
+    voiceVolumeLabel: string;
+    voicePreviewPerPrayerLabel: string;
+    voiceUnsupportedNote: string;
+    voiceLanguageFallbackNote: string;
+    voiceErrors: {
+      loadFailed: string;
+      autoplayBlocked: string;
+      ttsUnavailable: string;
+      ttsFallbackNotice: string;
+    };
+    previewVoice: string;
+    vibrationLabel: string;
+    notificationsLabel: string;
+    notificationStatus: {
+      granted: string;
+      denied: string;
+      default: string;
+      unsupported: string;
+    };
+    enableNotificationsBtn: string;
+    testAlarmBtn: string;
+    alarmBannerTitle: string;
+    alarmBannerDismiss: string;
+    pwaLimitationTitle: string;
+    pwaLimitationPoints: string[];
+    ramadan: {
+      sectionTitle: string;
+      activeBadge: string;
+      dayLabel: string;
+      sehriEndsLabel: string;
+      fajrStartsLabel: string;
+      iftarLabel: string;
+      sehriFajrDistinctionNote: string;
+      countdownToSehri: string;
+      countdownToIftar: string;
+      fastingStatuses: {
+        before_sehri: string;
+        fasting: string;
+        after_iftar: string;
+      };
+      upcomingTitle: string;
+      daysUntilRamadan: string;
+      startsOnApprox: string;
+      viewUpcomingTimetable: string;
+      hideUpcomingTimetable: string;
+      timetableTitle: string;
+      colDay: string;
+      colDate: string;
+      colSehri: string;
+      colFajr: string;
+      colIftar: string;
+      todayTag: string;
+    };
+  };
 }
 
 export const TRANSLATIONS: Record<Language, TranslationDict> = {
@@ -237,6 +370,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     tagline: 'Peaceful Dhikr & Dua Companion',
     nav: {
       counter: 'Tasbih',
+      prayer: 'Prayer',
       dhikr: 'Dhikr',
       duas: 'Quran & Duas',
       stats: 'Stats',
@@ -483,12 +617,179 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       getStarted: 'Start Counting',
       skip: 'Skip',
     },
+    prayer: {
+      title: 'Daily Prayer & Ramadan',
+      subtitle: 'Offline astronomical prayer times, Islamic calendar, and smart alerts.',
+      changeLocation: 'Change Location',
+      currentTimeLabel: 'Local Time',
+      nextPrayerLabel: 'Next Prayer',
+      tomorrowFajrLabel: "Tomorrow's Fajr",
+      lastPrayerPassedNotice:
+        "Today's final prayer (Isha) has passed. Counting down to tomorrow's Fajr.",
+      startsAt: 'Starts at',
+      hoursLabel: 'Hours',
+      minutesLabel: 'Minutes',
+      secondsLabel: 'Seconds',
+      sunriseLabel: 'Sunrise',
+      sunsetLabel: 'Sunset (Maghrib)',
+      daylightDurationLabel: 'Daylight',
+      hoursShort: 'h',
+      minutesShort: 'm',
+      sunriseNote:
+        'Sunrise marks the end of Fajr time, not a separate obligatory prayer.',
+      hijriDateLabel: 'Hijri Date',
+      gregorianDateLabel: 'Gregorian Date',
+      hijriAdjustmentLabel: 'Moon Sighting Offset',
+      hijriDaysUnit: 'd',
+      prayers: {
+        fajr: 'Fajr',
+        dhuhr: 'Dhuhr',
+        asr: 'Asr',
+        maghrib: 'Maghrib',
+        isha: 'Isha',
+      },
+      statuses: {
+        current: 'Current',
+        next: 'Next',
+        upcoming: 'Upcoming',
+        completed: 'Completed',
+      },
+      alarmOn: 'Alarm On',
+      alarmOff: 'Alarm Off',
+      locationModalTitle: 'Select Prayer Location',
+      locationModalSubtitle:
+        'Choose your country and city manually or detect coordinates via GPS.',
+      countryLabel: 'Country',
+      divisionLabel: 'Division (Bangladesh)',
+      districtLabel: 'District',
+      cityLabel: 'City',
+      searchDistrictPlaceholder: 'Search any of the 64 districts...',
+      searchCityPlaceholder: 'Filter cities...',
+      useSelectedDistrict: 'Apply Selected District',
+      detectLocation: 'Detect Current Location (GPS)',
+      detectingLocation: 'Detecting GPS...',
+      autoDetectedBadge: 'GPS Detected',
+      coordinatesGpsLabel: 'Precise GPS Coordinates',
+      coordinatesManualLabel: 'Manual District Coordinates',
+      geoPermissionStatus: {
+        granted: 'GPS Permission: Allowed',
+        prompt: 'GPS Permission: Ask on Click',
+        denied: 'GPS Permission: Blocked',
+        unsupported: 'GPS Not Supported',
+        unknown: 'GPS Ready',
+      },
+      geoErrors: {
+        unsupported: 'Geolocation is not supported by this browser. Keeping your selected district.',
+        denied: 'Location permission was denied. Retaining your selected district coordinates.',
+        unavailable: 'Location services unavailable or disabled. Retaining your selected district.',
+        timeout: 'GPS location request timed out. Retaining your selected district.',
+      },
+      calculationSectionTitle: 'Calculation Settings',
+      calculationMethodLabel: 'Calculation Method',
+      asrMadhabLabel: 'Asr Juristic Method',
+      madhabStandard: 'Standard (Shafi / Maliki / Hanbali)',
+      madhabHanafi: 'Hanafi',
+      imsakPrecautionLabel: 'Sehri Precaution Buffer',
+      imsakMinutesSuffix: 'min before Fajr',
+      methods: {
+        Karachi: 'University of Islamic Sciences, Karachi',
+        MuslimWorldLeague: 'Muslim World League (MWL)',
+        Egyptian: 'Egyptian General Authority of Survey',
+        Makkah: 'Umm Al-Qura University, Makkah',
+        NorthAmerica: 'ISNA (North America)',
+        Dubai: 'Dubai / UAE',
+        Qatar: 'Qatar',
+        Kuwait: 'Kuwait',
+        Singapore: 'MUIS (Singapore)',
+        Turkey: 'Diyanet (Turkey)',
+        Tehran: 'Institute of Geophysics, Tehran',
+        MoonsightingCommittee: 'Moonsighting Committee Worldwide',
+      },
+      alarmsSectionTitle: 'Smart Prayer Alarms & Voice',
+      alarmToneLabel: 'Alarm Sound Tone',
+      alarmTones: {
+        adhan_chime: 'Resonant Adhan Chime',
+        gentle_bell: 'Gentle Bell',
+        soft_tone: 'Soft Chime',
+        silent: 'Silent (Visual / Vibration)',
+      },
+      voiceAnnouncementLabel: 'Multilingual Voice Announcement',
+      voiceAnnouncementDesc:
+        'Plays recorded Bengali prayer audio in Bangla mode, and device Speech Synthesis in English or Arabic mode.',
+      voiceModeBengaliMp3Note:
+        'Bengali mode uses the five recorded Bengali MP3 announcements (cached for offline playback).',
+      voiceVolumeLabel: 'Voice Volume',
+      voicePreviewPerPrayerLabel: 'Preview Prayer Voice',
+      voiceUnsupportedNote:
+        'Web Speech synthesis is unavailable on this browser.',
+      voiceLanguageFallbackNote:
+        'Your device may fall back to the default system voice if a voice pack for this language is missing.',
+      voiceErrors: {
+        loadFailed:
+          'Unable to load the Bengali prayer audio file. Please verify offline cache or network availability.',
+        autoplayBlocked:
+          'Browser autoplay blocked automatic sound. Tap "Test Alert" or any preview button to enable audio.',
+        ttsUnavailable:
+          'Speech Synthesis is unavailable in this browser for English/Arabic voice announcements.',
+        ttsFallbackNotice:
+          'No dedicated voice pack was detected for this language; using the browser default speech voice.',
+      },
+      previewVoice: 'Preview Voice',
+      vibrationLabel: 'Alarm Vibration',
+      notificationsLabel: 'Browser Notifications',
+      notificationStatus: {
+        granted: 'Notifications Allowed',
+        denied: 'Notifications Blocked in Browser',
+        default: 'Permission Needed',
+        unsupported: 'Not Supported on This Browser',
+      },
+      enableNotificationsBtn: 'Allow Notifications',
+      testAlarmBtn: 'Test Alert & Unlock Audio',
+      alarmBannerTitle: 'Prayer Time Reached',
+      alarmBannerDismiss: 'Dismiss',
+      pwaLimitationTitle: 'Static PWA Background Behavior',
+      pwaLimitationPoints: [
+        'When Noor Tasbih is open in the foreground, exact 1-second alarms, sound tones, voice announcements, vibration, and notifications fire automatically.',
+        'Because Noor Tasbih runs 100% offline on GitHub Pages without any external push server, browsers may pause background timers or block speech/audio when the tab is sleeping or fully closed.',
+        'Opening or resuming the app within 2 minutes of a prayer time triggers a catch-up alert automatically.',
+      ],
+      ramadan: {
+        sectionTitle: 'Ramadan Companion',
+        activeBadge: 'Ramadan Mubarak',
+        dayLabel: 'Ramadan Day',
+        sehriEndsLabel: 'Sehri Ends (Imsak)',
+        fajrStartsLabel: 'Actual Fajr',
+        iftarLabel: 'Iftar (Maghrib)',
+        sehriFajrDistinctionNote:
+          'Sehri precaution buffer stops eating slightly before actual Fajr; fasting begins at Fajr and ends at Maghrib.',
+        countdownToSehri: 'Time until Sehri Ends',
+        countdownToIftar: 'Time until Iftar',
+        fastingStatuses: {
+          before_sehri: 'Sehri Window Active',
+          fasting: 'Fasting Hours',
+          after_iftar: 'Evening / Post-Iftar',
+        },
+        upcomingTitle: 'Upcoming Ramadan Schedule',
+        daysUntilRamadan: 'days until Ramadan',
+        startsOnApprox: 'Estimated start',
+        viewUpcomingTimetable: 'View 30-Day Ramadan Timetable',
+        hideUpcomingTimetable: 'Hide Timetable',
+        timetableTitle: '30-Day Sehri & Iftar Timetable',
+        colDay: 'Day',
+        colDate: 'Date',
+        colSehri: 'Sehri Ends',
+        colFajr: 'Fajr',
+        colIftar: 'Iftar',
+        todayTag: 'Today',
+      },
+    },
   },
   bn: {
     appName: 'নূর তাসবীহ',
     tagline: 'প্রশান্তিময় জিকির ও দুআ সঙ্গী',
     nav: {
       counter: 'তাসবীহ',
+      prayer: 'নামাজ',
       dhikr: 'জিকির',
       duas: 'কুরআন ও দুআ',
       stats: 'পরিসংখ্যান',
@@ -735,12 +1036,178 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       getStarted: 'গণনা শুরু করুন',
       skip: 'এড়িয়ে যান',
     },
+    prayer: {
+      title: 'দৈনিক নামাজ ও রমজান',
+      subtitle: 'অফলাইন নামাজের সময়সূচি, হিজরি ক্যালেন্ডার এবং স্মার্ট অ্যালার্ম।',
+      changeLocation: 'অবস্থান পরিবর্তন',
+      currentTimeLabel: 'স্থানীয় সময়',
+      nextPrayerLabel: 'পরবর্তী নামাজ',
+      tomorrowFajrLabel: 'আগামীকালের ফজর',
+      lastPrayerPassedNotice:
+        'আজকের শেষ নামাজ (এশা) শেষ হয়েছে। আগামীকালের ফজরের কাউন্টডাউন চলছে।',
+      startsAt: 'শুরু হবে',
+      hoursLabel: 'ঘণ্টা',
+      minutesLabel: 'মিনিট',
+      secondsLabel: 'সেকেন্ড',
+      sunriseLabel: 'সূর্যোদয়',
+      sunsetLabel: 'সূর্যাস্ত (মাগরিব)',
+      daylightDurationLabel: 'দিনের দৈর্ঘ্য',
+      hoursShort: 'ঘণ্টা',
+      minutesShort: 'মি.',
+      sunriseNote:
+        'সূর্যোদয় ফজরের ওয়াক্ত শেষ হওয়ার সময় নির্দেশ করে; এটি পৃথক ফরজ নামাজ নয়।',
+      hijriDateLabel: 'হিজরি তারিখ',
+      gregorianDateLabel: 'ইংরেজি তারিখ',
+      hijriAdjustmentLabel: 'চাঁদ দেখার সমন্বয়',
+      hijriDaysUnit: 'দিন',
+      prayers: {
+        fajr: 'ফজর',
+        dhuhr: 'যোহর',
+        asr: 'আসর',
+        maghrib: 'মাগরিব',
+        isha: 'এশা',
+      },
+      statuses: {
+        current: 'চলমান ওয়াক্ত',
+        next: 'পরবর্তী',
+        upcoming: 'আসন্ন',
+        completed: 'সমাপ্ত',
+      },
+      alarmOn: 'অ্যালার্ম চালু',
+      alarmOff: 'অ্যালার্ম বন্ধ',
+      locationModalTitle: 'অবস্থান নির্বাচন করুন',
+      locationModalSubtitle:
+        'আপনার দেশ ও শহর বেছে নিন অথবা জিপিএস দিয়ে বর্তমান অবস্থান নির্ণয় করুন।',
+      countryLabel: 'দেশ',
+      divisionLabel: 'বিভাগ (বাংলাদেশ)',
+      districtLabel: 'জেলা',
+      cityLabel: 'শহর',
+      searchDistrictPlaceholder: '৬৪ জেলার যেকোনোটি খুঁজুন...',
+      searchCityPlaceholder: 'শহরের নাম খুঁজুন...',
+      useSelectedDistrict: 'নির্বাচিত জেলা সেট করুন',
+      detectLocation: 'বর্তমান অবস্থান নির্ণয় করুন (GPS)',
+      detectingLocation: 'GPS খোঁজা হচ্ছে...',
+      autoDetectedBadge: 'জিপিএস অবস্থান',
+      coordinatesGpsLabel: 'সুনির্দিষ্ট জিপিএস স্থানাঙ্ক',
+      coordinatesManualLabel: 'ম্যানুয়াল জেলার স্থানাঙ্ক',
+      geoPermissionStatus: {
+        granted: 'জিপিএস অনুমতি: অনুমোদিত',
+        prompt: 'জিপিএস অনুমতি: ক্লিক করলে চাইবে',
+        denied: 'জিপিএস অনুমতি: ব্লক করা',
+        unsupported: 'জিপিএস সমর্থিত নয়',
+        unknown: 'জিপিএস প্রস্তুত',
+      },
+      geoErrors: {
+        unsupported: 'এই ব্রাউজারে লোকেশন সুবিধা সমর্থিত নয়। আপনার নির্বাচিত জেলা অপরিবর্তিত আছে।',
+        denied: 'লোকেশন অনুমতি বাতিল করা হয়েছে। আপনার নির্বাচিত জেলার সময়সূচি সক্রিয় আছে।',
+        unavailable: 'লোকেশন সেবা বন্ধ বা পাওয়া যাচ্ছে না। নির্বাচিত জেলার সময়সূচি বজায় রয়েছে।',
+        timeout: 'জিপিএস নির্ণয়ে সময় বেশি লেগেছে। নির্বাচিত জেলার সময়সূচি বজায় রয়েছে।',
+      },
+      calculationSectionTitle: 'হিসাব ও মাযহাব সেটিংস',
+      calculationMethodLabel: 'হিসাবের পদ্ধতি',
+      asrMadhabLabel: 'আসর মাযহাব',
+      madhabStandard: 'স্ট্যান্ডার্ড (শাফেয়ী / মালেকী / হাম্বলী)',
+      madhabHanafi: 'হানাফী',
+      imsakPrecautionLabel: 'সেহরি সতর্কতা সময়',
+      imsakMinutesSuffix: 'মিনিট আগে (ফজরের পূর্বে)',
+      methods: {
+        Karachi: 'ইসলামিক সায়েন্সেস বিশ্ববিদ্যালয়, করাচি',
+        MuslimWorldLeague: 'মুসলিম ওয়ার্ল্ড লিগ (MWL)',
+        Egyptian: 'ইজিপশিয়ান জেনারেল অথরিটি',
+        Makkah: 'উম্মুল কুরা বিশ্ববিদ্যালয়, মক্কা',
+        NorthAmerica: 'ইসনা (উত্তর আমেরিকা)',
+        Dubai: 'দুবাই / সংযুক্ত আরব আমিরাত',
+        Qatar: 'কাতার',
+        Kuwait: 'কুয়েত',
+        Singapore: 'মুইস (সিঙ্গাপুর)',
+        Turkey: 'দিয়ানেত (তুরস্ক)',
+        Tehran: 'তেহরান ইনস্টিটিউট',
+        MoonsightingCommittee: 'মুনসাইটিং কমিটি ওয়ার্ল্ডওয়াইড',
+      },
+      alarmsSectionTitle: 'স্মার্ট নামাজ অ্যালার্ম ও ভয়েস',
+      alarmToneLabel: 'অ্যালার্ম টোন',
+      alarmTones: {
+        adhan_chime: 'আজান সুরেলা চাইম',
+        gentle_bell: 'স্নিগ্ধ ঘণ্টা',
+        soft_tone: 'মৃদু ধ্বনি',
+        silent: 'নীরব (শুধু স্ক্রিন ও ভাইব্রেশন)',
+      },
+      voiceAnnouncementLabel: 'বহুভাষিক ভয়েস ঘোষণা',
+      voiceAnnouncementDesc:
+        'বাংলা ভাষায় নির্ধারিত ৫টি বাংলা অডিও ফাইল বাজায় এবং ইংরেজি বা আরবিতে ডিভাইস স্পিচ সিন্থেসিস ব্যবহার করে।',
+      voiceModeBengaliMp3Note:
+        'বাংলা ভাষার জন্য ৫ ওয়াক্তের আপলোডকৃত বাংলা MP3 অডিও ব্যবহৃত হচ্ছে (অফলাইন ক্যাশসহ)।',
+      voiceVolumeLabel: 'ভয়েস ভলিউম',
+      voicePreviewPerPrayerLabel: 'প্রতি ওয়াক্তের ভয়েস পরীক্ষা',
+      voiceUnsupportedNote: 'এই ব্রাউজারে ওয়েব স্পিচ সিন্থেসিস সমর্থিত নয়।',
+      voiceLanguageFallbackNote:
+        'ডিভাইসে ইংরেজি/আরবি ভয়েস প্যাক না থাকলে সিস্টেমের ডিফল্ট ভয়েস ব্যবহৃত হতে পারে।',
+      voiceErrors: {
+        loadFailed:
+          'বাংলা নামাজের অডিও ফাইল লোড করা যায়নি। অফলাইন ক্যাশ বা ইন্টারনেট সংযোগ পরীক্ষা করুন।',
+        autoplayBlocked:
+          'ব্রাউজার স্বয়ংক্রিয় অডিও আটকে দিয়েছে। অডিও সচল করতে টেস্ট বা প্রিভিউ বাটনে ট্যাপ করুন।',
+        ttsUnavailable:
+          'ইংরেজি বা আরবি ভয়েস ঘোষণার জন্য এই ব্রাউজারে স্পিচ সিন্থেসিস সমর্থিত নয়।',
+        ttsFallbackNotice:
+          'এই ভাষার নির্দিষ্ট ভয়েস না পাওয়ায় ডিফল্ট সিস্টেম ভয়েস ব্যবহৃত হচ্ছে।',
+      },
+      previewVoice: 'ভয়েস শুনুন',
+      vibrationLabel: 'অ্যালার্ম ভাইব্রেশন',
+      notificationsLabel: 'ব্রাউজার নোটিফিকেশন',
+      notificationStatus: {
+        granted: 'নোটিফিকেশন অনুমোদিত',
+        denied: 'ব্রাউজারে নোটিফিকেশন ব্লক করা',
+        default: 'অনুমতি প্রয়োজন',
+        unsupported: 'এই ব্রাউজারে সমর্থিত নয়',
+      },
+      enableNotificationsBtn: 'নোটিফিকেশন চালু করুন',
+      testAlarmBtn: 'অ্যালার্ম টেস্ট ও অডিও সচল করুন',
+      alarmBannerTitle: 'নামাজের ওয়াক্ত হয়েছে',
+      alarmBannerDismiss: 'বন্ধ করুন',
+      pwaLimitationTitle: 'স্ট্যাটিক PWA ব্যাকগ্রাউন্ড সীমাবদ্ধতা',
+      pwaLimitationPoints: [
+        'অ্যাপটি সামনে খোলা থাকলে প্রতি সেকেন্ডের হিসাব অনুযায়ী ঠিক সময়ে শব্দ, ভয়েস ঘোষণা, ভাইব্রেশন এবং নোটিফিকেশন কাজ করবে।',
+        'কোনো বাহ্যিক পুশ সার্ভার ছাড়া GitHub Pages-এ সম্পূর্ণ অফলাইনে চলার কারণে ট্যাব ঘুমন্ত থাকলে বা অ্যাপ পুরোপুরি বন্ধ থাকলে ব্রাউজার অডিও বা টাইমার থামিয়ে দিতে পারে।',
+        'নামাজের সময়ের ২ মিনিটের মধ্যে অ্যাপটি আবার খুললে স্বয়ংক্রিয়ভাবে সতর্কবার্তা দেখানো হবে।',
+      ],
+      ramadan: {
+        sectionTitle: 'রমজান সঙ্গী',
+        activeBadge: 'রমজান মোবারক',
+        dayLabel: 'রমজান',
+        sehriEndsLabel: 'সেহরির শেষ সময় (ইমসাক)',
+        fajrStartsLabel: 'ফজর শুরু',
+        iftarLabel: 'ইফতার (মাগরিব)',
+        sehriFajrDistinctionNote:
+          'সতর্কতামূলক সেহরি শেষের সময় প্রকৃত ফজরের কয়েক মিনিট আগে; রোজা শুরু হয় ফজর থেকে এবং ইফতার মাগরিবে।',
+        countdownToSehri: 'সেহরি শেষ হতে বাকি',
+        countdownToIftar: 'ইফতারের বাকি সময়',
+        fastingStatuses: {
+          before_sehri: 'সেহরির সময় চলমান',
+          fasting: 'রোজার সময় চলমান',
+          after_iftar: 'ইফতার পরবর্তী সময়',
+        },
+        upcomingTitle: 'আসন্ন রমজানের সময়সূচি',
+        daysUntilRamadan: 'দিন বাকি রমজানের',
+        startsOnApprox: 'সম্ভাব্য শুরু',
+        viewUpcomingTimetable: '৩০ দিনের রমজান সময়সূচি দেখুন',
+        hideUpcomingTimetable: 'সময়সূচি লুকান',
+        timetableTitle: '৩০ দিনের সেহরি ও ইফতারের সময়সূচি',
+        colDay: 'দিন',
+        colDate: 'তারিখ',
+        colSehri: 'সেহরি শেষ',
+        colFajr: 'ফজর',
+        colIftar: 'ইফতার',
+        todayTag: 'আজ',
+      },
+    },
   },
   ar: {
     appName: 'نور تسبيح',
     tagline: 'رفيق الذكر والدعاء الهادئ',
     nav: {
       counter: 'التسبيح',
+      prayer: 'الصلاة',
       dhikr: 'الأذكار',
       duas: 'القرآن والأدعية',
       stats: 'الإحصاء',
@@ -986,6 +1453,170 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       step3Body: 'تبقى بياناتك على جهازك فقط. ثبّت نور تسبيح على شاشتك الرئيسية للوصول الفوري في أي وقت.',
       getStarted: 'ابدأ التسبيح',
       skip: 'تخطي',
+    },
+    prayer: {
+      title: 'مواقيت الصلاة ورمضان',
+      subtitle: 'حساب فلكي دقيق دون اتصال، التقويم الهجري والتنبيهات الذكية.',
+      changeLocation: 'تغيير الموقع',
+      currentTimeLabel: 'الوقت المحلي',
+      nextPrayerLabel: 'الصلاة القادمة',
+      tomorrowFajrLabel: 'فجر الغد',
+      lastPrayerPassedNotice:
+        'انقضت صلاة العشاء لهذا اليوم. العد التنازلي الآن لصلاة فجر الغد.',
+      startsAt: 'تبدأ الساعة',
+      hoursLabel: 'ساعة',
+      minutesLabel: 'دقيقة',
+      secondsLabel: 'ثانية',
+      sunriseLabel: 'الشروق',
+      sunsetLabel: 'الغروب (المغرب)',
+      daylightDurationLabel: 'مدة النهار',
+      hoursShort: 'س',
+      minutesShort: 'د',
+      sunriseNote:
+        'الشروق علامة انتهاء وقت صلاة الفجر وليس صلاة مفروضة مستقلة.',
+      hijriDateLabel: 'التاريخ الهجري',
+      gregorianDateLabel: 'التاريخ الميلادي',
+      hijriAdjustmentLabel: 'تعديل رؤية الهلال',
+      hijriDaysUnit: 'يوم',
+      prayers: {
+        fajr: 'الفجر',
+        dhuhr: 'الظهر',
+        asr: 'العصر',
+        maghrib: 'المغرب',
+        isha: 'العشاء',
+      },
+      statuses: {
+        current: 'الوقت الحالي',
+        next: 'التالية',
+        upcoming: 'قادمة',
+        completed: 'مضت',
+      },
+      alarmOn: 'التنبيه مفعل',
+      alarmOff: 'التنبيه متوقف',
+      locationModalTitle: 'اختيار موقع الصلاة',
+      locationModalSubtitle:
+        'اختر الدولة والمدينة يدوياً أو حدد موقعك عبر نظام تحديد المواقع.',
+      countryLabel: 'الدولة',
+      divisionLabel: 'الإقليم (بنغلاديش)',
+      districtLabel: 'المقاطعة / المديرية',
+      cityLabel: 'المدينة',
+      searchDistrictPlaceholder: 'ابحث في جميع المقاطعات الـ ٦٤...',
+      searchCityPlaceholder: 'ابحث عن مدينة...',
+      useSelectedDistrict: 'تطبيق المقاطعة المختارة',
+      detectLocation: 'تحديد موقعي الحالي (GPS)',
+      detectingLocation: 'جارٍ التحديد...',
+      autoDetectedBadge: 'تحديد تلقائي',
+      coordinatesGpsLabel: 'إحداثيات GPS دقيقة',
+      coordinatesManualLabel: 'إحداثيات المقاطعة اليدوية',
+      geoPermissionStatus: {
+        granted: 'إذن GPS: مسموح',
+        prompt: 'إذن GPS: يُطلب عند النقر',
+        denied: 'إذن GPS: محظور',
+        unsupported: 'GPS غير مدعوم',
+        unknown: 'GPS جاهز',
+      },
+      geoErrors: {
+        unsupported: 'المتصفح لا يدعم تحديد الموقع. سيتم الإبقاء على المقاطعة المختارة.',
+        denied: 'تم رفض إذن الموقع. تم الإبقاء على إحداثيات المقاطعة المختارة.',
+        unavailable: 'خدمة الموقع غير متوفرة. تم الإبقاء على المقاطعة المختارة.',
+        timeout: 'انتهت مهلة تحديد الموقع. تم الإبقاء على المقاطعة المختارة.',
+      },
+      calculationSectionTitle: 'إعدادات الحساب الفلكي',
+      calculationMethodLabel: 'طريقة الحساب',
+      asrMadhabLabel: 'مذهب صلاة العصر',
+      madhabStandard: 'الجمهور (الشافعي / المالكي / الحنبلي)',
+      madhabHanafi: 'الحنفي',
+      imsakPrecautionLabel: 'احتياط الإمساك للسحور',
+      imsakMinutesSuffix: 'دقيقة قبل الفجر',
+      methods: {
+        Karachi: 'جامعة العلوم الإسلامية، كراتشي',
+        MuslimWorldLeague: 'رابطة العالم الإسلامي',
+        Egyptian: 'الهيئة المصرية العامة للمساحة',
+        Makkah: 'جامعة أم القرى، مكة المكرمة',
+        NorthAmerica: 'الجمعية الإسلامية لأمريكا الشمالية (ISNA)',
+        Dubai: 'دبي / الإمارات',
+        Qatar: 'قطر',
+        Kuwait: 'الكويت',
+        Singapore: 'سنغافورة (MUIS)',
+        Turkey: 'رئاسة الشؤون الدينية (تركيا)',
+        Tehran: 'معهد الجيوفيزياء، طهران',
+        MoonsightingCommittee: 'لجنة تحري الهلال العالمية',
+      },
+      alarmsSectionTitle: 'تنبيهات الصلاة والإعلان الصوتي',
+      alarmToneLabel: 'نغمة التنبيه',
+      alarmTones: {
+        adhan_chime: 'رنين أذان هادئ',
+        gentle_bell: 'جرس لطيف',
+        soft_tone: 'نغمة خفيفة',
+        silent: 'صامت (مرئي واهتزاز فقط)',
+      },
+      voiceAnnouncementLabel: 'الإعلان الصوتي متعدد اللغات',
+      voiceAnnouncementDesc:
+        'يشغّل ملفات MP3 البنغالية عند اختيار البنغالية، ويستخدم النطق الصوتي للجهاز في العربية والإنجليزية.',
+      voiceModeBengaliMp3Note:
+        'الوضع البنغالي يستخدم ملفات MP3 البنغالية الخمسة المرفوعة.',
+      voiceVolumeLabel: 'مستوى صوت الإعلان',
+      voicePreviewPerPrayerLabel: 'معاينة صوت كل صلاة',
+      voiceUnsupportedNote: 'ميزة النطق الصوتي غير مدعومة في هذا المتصفح.',
+      voiceLanguageFallbackNote:
+        'قد يستخدم الجهاز الصوت الافتراضي إذا لم يتوفر صوت عربي مثبت.',
+      voiceErrors: {
+        loadFailed:
+          'تعذر تحميل ملف الصوت. يرجى التحقق من ذاكرة التخزين أو الاتصال.',
+        autoplayBlocked:
+          'منع المتصفح التشغيل التلقائي للصوت. اضغط على زر التجربة لتفعيل الصوت.',
+        ttsUnavailable: 'ميزة النطق الصوتي غير مدعومة في هذا المتصفح.',
+        ttsFallbackNotice:
+          'لم يُعثر على حزمة صوت مخصصة لهذه اللغة؛ يتم استخدام الصوت الافتراضي.',
+      },
+      previewVoice: 'تجربة الصوت',
+      vibrationLabel: 'الاهتزاز عند التنبيه',
+      notificationsLabel: 'إشعارات المتصفح',
+      notificationStatus: {
+        granted: 'الإشعارات مسموحة',
+        denied: 'الإشعارات محظورة في المتصفح',
+        default: 'يتطلب إذناً',
+        unsupported: 'غير مدعوم في هذا المتصفح',
+      },
+      enableNotificationsBtn: 'تفعيل الإشعارات',
+      testAlarmBtn: 'تجربة التنبيه وتفعيل الصوت',
+      alarmBannerTitle: 'حان وقت الصلاة',
+      alarmBannerDismiss: 'إغلاق',
+      pwaLimitationTitle: 'ملاحظة حول العمل في الخلفية (PWA)',
+      pwaLimitationPoints: [
+        'عند بقاء التطبيق مفتوحاً في المقدمة، تعمل التنبيهات الصوتية والنطق والاهتزاز والإشعارات في وقتها الدقيق.',
+        'نظراً لأن التطبيق يعمل دون اتصال على GitHub Pages بدون خادم إشعارات خارجي، قد يوقف المتصفح المؤقتات أو الصوت عند إغلاق التطبيق تماماً.',
+        'عند فتح التطبيق خلال دقيقتين من دخول وقت الصلاة، سيظهر التنبيه تلقائياً.',
+      ],
+      ramadan: {
+        sectionTitle: 'رفيق شهر رمضان',
+        activeBadge: 'رمضان مبارك',
+        dayLabel: 'رمضان',
+        sehriEndsLabel: 'نهاية السحور (الإمساك)',
+        fajrStartsLabel: 'أذان الفجر',
+        iftarLabel: 'الإفطار (المغرب)',
+        sehriFajrDistinctionNote:
+          'وقت الإمساك الاحتياطي يسبق الفجر بدقائق؛ ويبدأ الصيام الفعلي بطلوع الفجر وينتهي عند غروب الشمس.',
+        countdownToSehri: 'المتبقي على نهاية السحور',
+        countdownToIftar: 'المتبقي على الإفطار',
+        fastingStatuses: {
+          before_sehri: 'وقت السحور متاح',
+          fasting: 'ساعات الصيام',
+          after_iftar: 'المساء / بعد الإفطار',
+        },
+        upcomingTitle: 'جدول رمضان القادم',
+        daysUntilRamadan: 'يوماً على رمضان',
+        startsOnApprox: 'البداية التقديرية',
+        viewUpcomingTimetable: 'عرض جدول ٣٠ يوماً لرمضان',
+        hideUpcomingTimetable: 'إخفاء الجدول',
+        timetableTitle: 'جدول السحور والإفطار لـ ٣٠ يوماً',
+        colDay: 'اليوم',
+        colDate: 'التاريخ',
+        colSehri: 'الإمساك',
+        colFajr: 'الفجر',
+        colIftar: 'الإفطار',
+        todayTag: 'اليوم',
+      },
     },
   },
 };

@@ -1,5 +1,5 @@
 import React from 'react';
-import { BarChart3, BookHeart, Compass, ListChecks, Settings } from 'lucide-react';
+import { BookHeart, Clock, Compass, ListChecks, Settings } from 'lucide-react';
 import { TranslationDict } from '../i18n/translations';
 import { TabRoute } from '../types';
 
@@ -18,9 +18,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({
 }) => {
   const items: { id: TabRoute; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: 'counter', label: t.nav.counter, icon: Compass },
+    { id: 'prayer', label: t.nav.prayer, icon: Clock },
     { id: 'dhikr', label: t.nav.dhikr, icon: ListChecks },
     { id: 'duas', label: t.nav.duas, icon: BookHeart },
-    { id: 'stats', label: t.nav.stats, icon: BarChart3 },
     { id: 'settings', label: t.nav.settings, icon: Settings },
   ];
 

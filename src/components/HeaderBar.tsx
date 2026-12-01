@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles } from 'lucide-react';
+import { BarChart3, Sparkles } from 'lucide-react';
 import { TranslationDict } from '../i18n/translations';
 import { TabRoute } from '../types';
 import { PWAInstallButton } from './PWAInstallButton';
@@ -23,6 +23,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
 }) => {
   const navItems: { id: TabRoute; label: string }[] = [
     { id: 'counter', label: t.nav.counter },
+    { id: 'prayer', label: t.nav.prayer },
     { id: 'dhikr', label: t.nav.dhikr },
     { id: 'duas', label: t.nav.duas },
     { id: 'stats', label: t.nav.stats },
@@ -47,7 +48,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         </button>
 
         {/* Zone 2: Desktop Navigation Links */}
-        <nav className="hidden md:flex items-center gap-6" aria-label="Main navigation">
+        <nav className="hidden md:flex items-center gap-5 lg:gap-6" aria-label="Main navigation">
           {navItems.map((item) => {
             const isActive = activeTab === item.id;
             return (
@@ -68,9 +69,22 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
           })}
         </nav>
 
-        {/* Zone 3: Single Primary Contextual Action */}
+        {/* Zone 3: Contextual Actions */}
         <div className="flex items-center gap-2 shrink-0">
           <PWAInstallButton t={t} accentHex={accentHex} compact />
+          <button
+            type="button"
+            onClick={() => onSelectTab('stats')}
+            aria-label={t.nav.stats}
+            style={
+              activeTab === 'stats'
+                ? { borderColor: accentHex, color: accentHex }
+                : undefined
+            }
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 md:hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            <BarChart3 className="h-4 w-4 shrink-0" />
+          </button>
           <button
             type="button"
             onClick={onTogglePrayerMode}

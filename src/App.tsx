@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { WifiOff } from 'lucide-react';
+import { Bell, WifiOff, X } from 'lucide-react';
 import { BottomNav } from './components/BottomNav';
 import { CounterView, PRAYER_MODE_STEPS } from './components/CounterView';
 import { DhikrLibraryView } from './components/DhikrLibraryView';
@@ -9,14 +9,34 @@ import { IslamicPatternBg } from './components/IslamicPatternBg';
 import { OnboardingModal } from './components/OnboardingModal';
 import { SettingsView } from './components/SettingsView';
 import { StatsView } from './components/StatsView';
+import { PrayerDashboardView } from './components/prayer/PrayerDashboardView';
 import { DEFAULT_DUAS } from './data/defaultDuas';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import { TRANSLATIONS } from './i18n/translations';
+import {
+  evaluatePrayerAlarms,
+  resetAlarmTriggerDeduplication,
+} from './services/prayerAlarmService';
+import { formatTimeInTimeZone } from './services/prayerCalculationService';
+import {
+  buildUpdatedScheduleCache,
+  computeLivePrayerSnapshot,
+  makeScheduleCacheKey,
+} from './services/prayerTimesService';
+import {
+  preloadBengaliPrayerAudio,
+  stopPrayerAnnouncement,
+  VoiceAnnouncementResult,
+} from './services/voiceAnnouncementService';
 import {
   AppSettings,
   AppState,
   DhikrItem,
   DuaItem,
+  PrayerAlarmSettings,
+  PrayerLocation,
+  PrayerName,
+  PrayerPreferences,
   QuranPassage,
   SessionRecord,
   TabRoute,
@@ -39,6 +59,16 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<TabRoute>('counter');
   const [justCompletedPulse, setJustCompletedPulse] = useState(0);
   const [prayerCompleteBanner, setPrayerCompleteBanner] = useState(false);
+  const [prayerAlertBanner, setPrayerAlertBanner] = useState<{
+    prayer: PrayerName;
+    timeIso: string;
+  } | null>(null);
+  const [externalVoiceFeedback, setExternalVoiceFeedback] =
+    useState<VoiceAnnouncementResult | null>(null);
+  const [now, setNow] = useState<Date>(() => new Date());
+  const lastHandledTriggerRef = useRef<string | null>(
+    state.prayerPreferences.alarms.lastTriggeredKey
+  );
   const [onboardingOpen, setOnboardingOpen] = useState(
     () => !state.settings.hasCompletedOnboarding
   );
@@ -88,6 +118,21 @@ export default function App() {
     }
   }, [state.settings.darkMode, state.settings.language, accentHex]);
 
+  // Stop any playing voice when language changes and preload Bengali MP3s in bn mode
+  useEffect(() => {
+    stopPrayerAnnouncement();
+    setExternalVoiceFeedback(null);
+    if (
+      state.settings.language === 'bn' &&
+      state.prayerPreferences.alarms.voiceAnnouncementEnabled
+    ) {
+      preloadBengaliPrayerAudio();
+    }
+  }, [
+    state.settings.language,
+    state.prayerPreferences.alarms.voiceAnnouncementEnabled,
+  ]);
+
   const activeDhikr = useMemo(() => {
     return (
       state.dhikrs.find((d) => d.id === state.counter.activeDhikrId) ||
@@ -104,6 +149,164 @@ export default function App() {
       settings: { ...prev.settings, ...patch },
     }));
   }, []);
+
+  const updatePrayerPreferences = useCallback(
+    (patch: Partial<PrayerPreferences>) => {
+      setState((prev) => ({
+        ...prev,
+        prayerPreferences: {
+          ...prev.prayerPreferences,
+          ...patch,
+        },
+      }));
+    },
+    []
+  );
+
+  const updatePrayerAlarms = useCallback(
+    (patch: Partial<PrayerAlarmSettings>) => {
+      setState((prev) => ({
+        ...prev,
+        prayerPreferences: {
+          ...prev.prayerPreferences,
+          alarms: {
+            ...prev.prayerPreferences.alarms,
+            ...patch,
+          },
+        },
+      }));
+    },
+    []
+  );
+
+  const handleTogglePrayerAlarm = useCallback((prayer: PrayerName) => {
+    setState((prev) => ({
+      ...prev,
+      prayerPreferences: {
+        ...prev.prayerPreferences,
+        alarms: {
+          ...prev.prayerPreferences.alarms,
+          enabledMap: {
+            ...prev.prayerPreferences.alarms.enabledMap,
+            [prayer]: !prev.prayerPreferences.alarms.enabledMap[prayer],
+          },
+        },
+      },
+    }));
+  }, []);
+
+  const handleSelectPrayerLocation = useCallback((location: PrayerLocation) => {
+    setState((prev) => ({
+      ...prev,
+      prayerPreferences: {
+        ...prev.prayerPreferences,
+        location,
+      },
+    }));
+  }, []);
+
+  // 1-second live clock & visibility/focus snap for prayer countdown + alarms
+  useEffect(() => {
+    const syncNow = () => setNow(new Date());
+    const timer = window.setInterval(syncNow, 1000);
+    const onVisibility = () => {
+      if (!document.hidden) syncNow();
+    };
+    window.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('focus', syncNow);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('focus', syncNow);
+    };
+  }, []);
+
+  const prayerSnapshot = useMemo(
+    () =>
+      computeLivePrayerSnapshot(
+        now,
+        state.prayerPreferences.location,
+        state.prayerPreferences.calculationMethod,
+        state.prayerPreferences.asrMadhab,
+        state.prayerScheduleCache
+      ),
+    [
+      now,
+      state.prayerPreferences.location,
+      state.prayerPreferences.calculationMethod,
+      state.prayerPreferences.asrMadhab,
+      state.prayerScheduleCache,
+    ]
+  );
+
+  // Keep 7 days of computed schedules cached in localStorage for instant offline use
+  useEffect(() => {
+    const { location, calculationMethod, asrMadhab } = state.prayerPreferences;
+    const todayCacheKey = makeScheduleCacheKey(
+      prayerSnapshot.todayDateKey,
+      location.id,
+      calculationMethod,
+      asrMadhab
+    );
+    const tomorrowCacheKey = makeScheduleCacheKey(
+      prayerSnapshot.tomorrowSchedule.dateKey,
+      location.id,
+      calculationMethod,
+      asrMadhab
+    );
+    if (
+      state.prayerScheduleCache[todayCacheKey] &&
+      state.prayerScheduleCache[tomorrowCacheKey]
+    ) {
+      return;
+    }
+
+    setState((prev) => ({
+      ...prev,
+      prayerScheduleCache: buildUpdatedScheduleCache(
+        prayerSnapshot.todayDateKey,
+        prev.prayerPreferences.location,
+        prev.prayerPreferences.calculationMethod,
+        prev.prayerPreferences.asrMadhab,
+        prev.prayerScheduleCache
+      ),
+    }));
+  }, [
+    prayerSnapshot.todayDateKey,
+    prayerSnapshot.tomorrowSchedule.dateKey,
+    state.prayerPreferences,
+    state.prayerScheduleCache,
+  ]);
+
+  // Evaluate foreground & catch-up prayer alarms cleanly without duplicates
+  useEffect(() => {
+    const trigger = evaluatePrayerAlarms(
+      now,
+      prayerSnapshot.todaySchedule,
+      state.prayerPreferences.alarms,
+      state.settings.language,
+      t.prayer.prayers,
+      t.prayer.alarmBannerTitle,
+      (res) => setExternalVoiceFeedback(res)
+    );
+    if (!trigger) return;
+    if (lastHandledTriggerRef.current === trigger.triggerKey) return;
+
+    lastHandledTriggerRef.current = trigger.triggerKey;
+    setPrayerAlertBanner({
+      prayer: trigger.prayer,
+      timeIso: trigger.timeIso,
+    });
+    updatePrayerAlarms({ lastTriggeredKey: trigger.triggerKey });
+  }, [
+    now,
+    prayerSnapshot.todaySchedule,
+    state.prayerPreferences.alarms,
+    state.settings.language,
+    t.prayer.prayers,
+    t.prayer.alarmBannerTitle,
+    updatePrayerAlarms,
+  ]);
 
   const recordSessionIfNeeded = (
     prevState: AppState,
@@ -560,10 +763,15 @@ export default function App() {
   }, []);
 
   const handleResetAllData = useCallback(() => {
+    stopPrayerAnnouncement();
+    resetAlarmTriggerDeduplication();
     const fresh = resetAllStoredState();
     setState(fresh);
     setActiveTab('counter');
     setPrayerCompleteBanner(false);
+    setPrayerAlertBanner(null);
+    setExternalVoiceFeedback(null);
+    lastHandledTriggerRef.current = null;
   }, []);
 
   const customBg = state.settings.customBgColor;
@@ -596,6 +804,41 @@ export default function App() {
           <div className="mx-auto mt-3 flex max-w-6xl items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-1.5 text-xs font-medium text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200">
             <WifiOff className="h-3.5 w-3.5 shrink-0" />
             <span>{t.common.offlineBadge}</span>
+          </div>
+        )}
+
+        {prayerAlertBanner && (
+          <div className="mx-auto mt-3 w-full max-w-6xl px-4 sm:px-6">
+            <div
+              role="status"
+              style={{ borderColor: '#C89B3C' }}
+              className="flex items-center justify-between gap-3 rounded-2xl border bg-emerald-950 px-4 py-3 text-white shadow-md"
+            >
+              <div className="flex min-w-0 items-center gap-2.5">
+                <Bell className="h-4 w-4 shrink-0 text-[#F5DC9B]" />
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-bold">
+                    {t.prayer.alarmBannerTitle}: {t.prayer.prayers[prayerAlertBanner.prayer]}
+                  </p>
+                  <p className="font-mono-num text-xs text-emerald-100/85">
+                    {formatTimeInTimeZone(
+                      prayerAlertBanner.timeIso,
+                      state.prayerPreferences.location.timezone,
+                      state.settings.language
+                    )}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPrayerAlertBanner(null)}
+                aria-label={t.prayer.alarmBannerDismiss}
+                className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-xl border border-white/20 px-3 py-1 text-xs font-semibold text-white hover:bg-white/10"
+              >
+                <X className="h-3.5 w-3.5" />
+                <span>{t.prayer.alarmBannerDismiss}</span>
+              </button>
+            </div>
           </div>
         )}
 
@@ -677,6 +920,22 @@ export default function App() {
             />
           )}
 
+          {activeTab === 'prayer' && (
+            <PrayerDashboardView
+              t={t}
+              language={state.settings.language}
+              now={now}
+              snapshot={prayerSnapshot}
+              preferences={state.prayerPreferences}
+              accentHex={accentHex}
+              externalVoiceFeedback={externalVoiceFeedback}
+              onUpdatePreferences={updatePrayerPreferences}
+              onUpdateAlarms={updatePrayerAlarms}
+              onTogglePrayerAlarm={handleTogglePrayerAlarm}
+              onSelectLocation={handleSelectPrayerLocation}
+            />
+          )}
+
           {activeTab === 'settings' && (
             <SettingsView
               t={t}
@@ -685,6 +944,7 @@ export default function App() {
               onUpdateSettings={updateSettings}
               onOpenOnboarding={() => setOnboardingOpen(true)}
               onResetAllData={handleResetAllData}
+              onNavigate={setActiveTab}
             />
           )}
         </main>

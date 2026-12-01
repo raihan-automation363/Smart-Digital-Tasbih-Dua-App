@@ -1,6 +1,14 @@
+import { CITIES_DATASET, DEFAULT_DHAKA_LOCATION } from '../data/cities';
 import { DEFAULT_DHIKRS } from '../data/defaultDhikrs';
 import { DEFAULT_DUAS } from '../data/defaultDuas';
-import { AppSettings, AppState, DhikrItem, DuaItem } from '../types';
+import {
+  AppSettings,
+  AppState,
+  DailyPrayerSchedule,
+  DhikrItem,
+  DuaItem,
+  PrayerPreferences,
+} from '../types';
 
 export const STORAGE_KEY = 'noor_tasbih_state_v1';
 
@@ -29,6 +37,29 @@ export const DEFAULT_SETTINGS: AppSettings = {
   hasCompletedOnboarding: false,
 };
 
+export const DEFAULT_PRAYER_PREFERENCES: PrayerPreferences = {
+  location: { ...DEFAULT_DHAKA_LOCATION },
+  calculationMethod: 'Karachi',
+  asrMadhab: 'hanafi',
+  hijriAdjustment: 0,
+  imsakPrecautionMinutes: 10,
+  alarms: {
+    enabledMap: {
+      fajr: false,
+      dhuhr: false,
+      asr: false,
+      maghrib: false,
+      isha: false,
+    },
+    soundTone: 'adhan_chime',
+    voiceAnnouncementEnabled: true,
+    voiceVolume: 1,
+    vibrationEnabled: true,
+    notificationsEnabled: true,
+    lastTriggeredKey: null,
+  },
+};
+
 export function createInitialState(): AppState {
   return {
     version: 1,
@@ -53,6 +84,15 @@ export function createInitialState(): AppState {
     dailyTotals: {},
     totalLifetimeCount: 0,
     totalTargetsCompleted: 0,
+    prayerPreferences: {
+      ...DEFAULT_PRAYER_PREFERENCES,
+      location: { ...DEFAULT_PRAYER_PREFERENCES.location },
+      alarms: {
+        ...DEFAULT_PRAYER_PREFERENCES.alarms,
+        enabledMap: { ...DEFAULT_PRAYER_PREFERENCES.alarms.enabledMap },
+      },
+    },
+    prayerScheduleCache: {},
   };
 }
 
@@ -99,6 +139,61 @@ export function mergeWithDefaults(parsed: Partial<AppState>): AppState {
 
   const activeExists = dhikrs.some((d) => d.id === parsed.counter?.activeDhikrId);
 
+  const parsedPrayer = parsed.prayerPreferences;
+  const savedLoc = parsedPrayer?.location;
+  const matchedCurated =
+    savedLoc && !savedLoc.isAutoDetected
+      ? CITIES_DATASET.find((c) => c.id === savedLoc.id)
+      : undefined;
+
+  const prayerPreferences: PrayerPreferences = {
+    ...base.prayerPreferences,
+    ...(parsedPrayer || {}),
+    location:
+      savedLoc &&
+      typeof savedLoc.latitude === 'number' &&
+      typeof savedLoc.longitude === 'number'
+        ? {
+            ...base.prayerPreferences.location,
+            ...(matchedCurated || {}),
+            ...savedLoc,
+            ...(matchedCurated?.divisionId && !savedLoc.divisionId
+              ? {
+                  divisionId: matchedCurated.divisionId,
+                  divisionEn: matchedCurated.divisionEn,
+                  divisionBn: matchedCurated.divisionBn,
+                  divisionAr: matchedCurated.divisionAr,
+                }
+              : {}),
+          }
+        : base.prayerPreferences.location,
+    hijriAdjustment:
+      typeof parsedPrayer?.hijriAdjustment === 'number'
+        ? Math.max(-2, Math.min(2, parsedPrayer.hijriAdjustment))
+        : base.prayerPreferences.hijriAdjustment,
+    imsakPrecautionMinutes:
+      typeof parsedPrayer?.imsakPrecautionMinutes === 'number'
+        ? Math.max(0, Math.min(20, parsedPrayer.imsakPrecautionMinutes))
+        : base.prayerPreferences.imsakPrecautionMinutes,
+    alarms: {
+      ...base.prayerPreferences.alarms,
+      ...(parsedPrayer?.alarms || {}),
+      voiceVolume:
+        typeof parsedPrayer?.alarms?.voiceVolume === 'number'
+          ? Math.max(0, Math.min(1, parsedPrayer.alarms.voiceVolume))
+          : base.prayerPreferences.alarms.voiceVolume,
+      enabledMap: {
+        ...base.prayerPreferences.alarms.enabledMap,
+        ...(parsedPrayer?.alarms?.enabledMap || {}),
+      },
+    },
+  };
+
+  const rawCache =
+    parsed.prayerScheduleCache && typeof parsed.prayerScheduleCache === 'object'
+      ? (parsed.prayerScheduleCache as Record<string, DailyPrayerSchedule>)
+      : {};
+
   return {
     version: 1,
     counter: {
@@ -107,11 +202,20 @@ export function mergeWithDefaults(parsed: Partial<AppState>): AppState {
       activeDhikrId: activeExists
         ? (parsed.counter?.activeDhikrId as string)
         : dhikrs[0].id,
-      count: typeof parsed.counter?.count === 'number' && parsed.counter.count >= 0 ? parsed.counter.count : 0,
-      target: typeof parsed.counter?.target === 'number' && parsed.counter.target > 0 ? parsed.counter.target : 33,
+      count:
+        typeof parsed.counter?.count === 'number' && parsed.counter.count >= 0
+          ? parsed.counter.count
+          : 0,
+      target:
+        typeof parsed.counter?.target === 'number' && parsed.counter.target > 0
+          ? parsed.counter.target
+          : 33,
       prayerMode: {
         active: Boolean(parsed.counter?.prayerMode?.active),
-        stepIndex: typeof parsed.counter?.prayerMode?.stepIndex === 'number' ? parsed.counter?.prayerMode?.stepIndex : 0,
+        stepIndex:
+          typeof parsed.counter?.prayerMode?.stepIndex === 'number'
+            ? parsed.counter?.prayerMode?.stepIndex
+            : 0,
       },
     },
     settings,
@@ -127,11 +231,14 @@ export function mergeWithDefaults(parsed: Partial<AppState>): AppState {
       ? parsed.favouriteQuranIds
       : base.favouriteQuranIds,
     sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
-    dailyTotals: parsed.dailyTotals && typeof parsed.dailyTotals === 'object' ? parsed.dailyTotals : {},
+    dailyTotals:
+      parsed.dailyTotals && typeof parsed.dailyTotals === 'object' ? parsed.dailyTotals : {},
     totalLifetimeCount:
       typeof parsed.totalLifetimeCount === 'number' ? parsed.totalLifetimeCount : 0,
     totalTargetsCompleted:
       typeof parsed.totalTargetsCompleted === 'number' ? parsed.totalTargetsCompleted : 0,
+    prayerPreferences,
+    prayerScheduleCache: rawCache,
   };
 }
 

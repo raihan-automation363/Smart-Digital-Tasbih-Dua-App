@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import {
+  BarChart3,
   Bell,
   CheckCircle2,
+  Clock,
   Compass,
   Info,
   Moon,
@@ -21,6 +23,7 @@ import {
   FontSizeLevel,
   Language,
   SoundStyle,
+  TabRoute,
   ThemePreset,
 } from '../types';
 import { playTapSound } from '../utils/audio';
@@ -36,6 +39,7 @@ interface SettingsViewProps {
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
   onOpenOnboarding: () => void;
   onResetAllData: () => void;
+  onNavigate?: (tab: TabRoute) => void;
 }
 
 const THEME_KEYS: ThemePreset[] = ['emerald', 'midnight', 'sand', 'rose', 'ocean'];
@@ -50,6 +54,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onUpdateSettings,
   onOpenOnboarding,
   onResetAllData,
+  onNavigate,
 }) => {
   const [newPresetInput, setNewPresetInput] = useState('');
   const [dailyGoalDraft, setDailyGoalDraft] = useState(String(settings.dailyGoal));
@@ -81,13 +86,36 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-5 pb-24 sm:px-6 md:py-8 md:pb-12">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-          {t.settings.title}
-        </h1>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-          {t.settings.subtitle}
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            {t.settings.title}
+          </h1>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            {t.settings.subtitle}
+          </p>
+        </div>
+
+        {onNavigate && (
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => onNavigate('stats')}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              <BarChart3 className="h-3.5 w-3.5 shrink-0" style={{ color: accentHex }} />
+              <span>{t.stats.title}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('prayer')}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              <Clock className="h-3.5 w-3.5 shrink-0" style={{ color: accentHex }} />
+              <span>{t.prayer.title}</span>
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">

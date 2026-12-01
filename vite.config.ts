@@ -23,6 +23,11 @@ export default defineConfig(() => {
           'pwa-512x512.png',
           'pwa-maskable-512x512.png',
           'offline.html',
+          'audio/prayer/bn/fajr.mp3',
+          'audio/prayer/bn/dhuhr.mp3',
+          'audio/prayer/bn/asr.mp3',
+          'audio/prayer/bn/maghrib.mp3',
+          'audio/prayer/bn/isha.mp3',
         ],
         manifest: {
           id: base,
@@ -57,7 +62,7 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,webmanifest}'],
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,webmanifest,mp3}'],
           navigateFallback: 'index.html',
           runtimeCaching: [
             {
